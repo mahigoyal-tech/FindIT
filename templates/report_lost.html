@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item | FindIt</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" href="{{ url_for('home') }}">Find<span>It.</span></a>
+        <a class="back-link" href="{{ url_for('home') }}">&larr; Back to home</a>
+    </nav>
+    <main class="form-page">
+        <section class="report-section">
+            <p class="eyebrow">Lost item report</p>
+            <h1>What did you lose?</h1>
+            <p class="form-intro">Provide as much detail as possible to help the community identify it.</p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="notice {{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endwith %}
+            <form method="post" enctype="multipart/form-data">
+                <label for="item_name">Item name</label>
+                <input id="item_name" name="item_name" type="text" maxlength="100" placeholder="Example: College ID card" required>
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select category</option>
+                    {% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                </select>
+                <label for="description">Description</label>
+                <textarea id="description" name="description" maxlength="1000" placeholder="Color, brand, markings, and any identifying details..." required></textarea>
+                <label for="location">Location lost</label>
+                <input id="location" name="location" type="text" maxlength="200" placeholder="Example: Central Library, second floor" required>
+                <label for="date_lost">Date lost</label>
+                <input id="date_lost" name="date_lost" type="date" required>
+                <label for="photo">Upload a photograph <span>(optional)</span></label>
+                <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                <button type="submit" class="submit-button lost">Submit lost item report</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

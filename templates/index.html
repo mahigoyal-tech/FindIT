@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Lost & Found</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" href="{{ url_for('home') }}">Find<span>It.</span></a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="#browse">Browse</a>
+            <a href="#about">How it works</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <p class="tagline">Lost something? Found something?</p>
+            <h1>Help lost items<br><span>find their way home.</span></h1>
+            <p class="description">A simple, trusted place to report belongings and reconnect them with their owners.</p>
+            <form class="search-form" action="{{ url_for('home') }}" method="get">
+                <input type="search" name="q" value="{{ query }}" placeholder="Search name, place, or description..." aria-label="Search items">
+                <select name="category" aria-label="Category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Search</button>
+            </form>
+            <div class="hero-actions">
+                <a href="{{ url_for('report_lost') }}" class="action-link lost">Report lost item</a>
+                <a href="{{ url_for('report_found') }}" class="action-link found">Report found item</a>
+            </div>
+        </section>
+
+        <section id="browse" class="browse">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Community reports</p>
+                    <h2>{% if query or selected_category %}Search results{% else %}Recent reports{% endif %}</h2>
+                </div>
+                <span class="item-count">{{ items|length }} report{% if items|length != 1 %}s{% endif %}</span>
+            </div>
+
+            {% if items %}
+            <div class="item-grid">
+                {% for item in items %}
+                <article class="item-card">
+                    <div class="item-image">
+                        {% if item.photo %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.item_name }}">
+                        {% else %}
+                        <span class="item-placeholder" aria-hidden="true">FindIt</span>
+                        {% endif %}
+                    </div>
+                    <div class="item-card-body">
+                        <span class="status {{ item.status }}">{{ item.status }}</span>
+                        <h3>{{ item.item_name }}</h3>
+                        <p class="meta">{{ item.category }} &nbsp;|&nbsp; {{ item.location }}</p>
+                        <p>{{ item.description }}</p>
+                        <small>{{ item.date_lost if item.status == 'lost' else item.date_found }}</small>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h3>No reports found</h3>
+                <p>Try another search or report a new item.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section id="about" class="about">
+            <p class="eyebrow">How FindIt works</p>
+            <div class="steps">
+                <article><span>1</span><h3>Report</h3><p>Share clear details about the item and where it was lost or found.</p></article>
+                <article><span>2</span><h3>Search</h3><p>Browse and filter reports from the community.</p></article>
+                <article><span>3</span><h3>Reconnect</h3><p>Arrange a safe handover and return the item to its owner.</p></article>
+            </div>
+        </section>
+    </main>
+
+    <footer><p>&copy; 2026 FindIt. Made to bring things back together.</p></footer>
+</body>
+</html>
